@@ -1,0 +1,42 @@
+name: Public PR checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pom-metadata:
+    name: Public Maven metadata checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      # The full reactor needs private Maven artifacts. It builds in private staging.
+      - name: Validate Maven descriptors without private dependencies
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess
+          import xml.etree.ElementTree as ET
+
+          ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+          files = subprocess.check_output(
+              ["git", "ls-files", "-z", "pom.xml", ":(glob)**/pom.xml"]
+          ).decode().strip("\0").split("\0")
+          assert "pom.xml" in files, "Missing root Maven descriptor"
+          for name in set(files):
+              path = Path(name)
+              root = ET.parse(path).getroot()
+              assert root.tag == f"{{{ns['m']}}}project", f"{path}: not a Maven project"
+              for field in ("modelVersion", "artifactId"):
+                  assert root.findtext(f"m:{field}", "", ns).strip(), f"{path}: missing {field}"
+              for module in root.findall("m:modules/m:module", ns):
+                  assert module.text and (path.parent / module.text.strip() / "pom.xml").is_file(), (
+                      f"{path}: missing module {module.text!r}"
+                  )
+          PY
