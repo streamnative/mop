@@ -48,7 +48,7 @@
 
     <properties>
         <mockito.version>2.22.0</mockito.version>
-        <testng.version>6.14.3</testng.version>
+        <testng.version>7.12.0</testng.version>
         <awaitility.version>4.0.2</awaitility.version>
         <pulsar.version>5.0.0-M1-SNAPSHOT</pulsar.version>
         <sn.bom.version>5.0.0-M1-SNAPSHOT</sn.bom.version>
