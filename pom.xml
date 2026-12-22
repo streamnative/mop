@@ -58,8 +58,13 @@
         <apache.commons.bean-utils.version>1.9.4</apache.commons.bean-utils.version>
         <grpc.version>1.45.1</grpc.version>
         <jackson.version>2.14.2</jackson.version>
-        <netty.version>4.1.122.Final</netty.version>
+        <guava.version>33.7.2-jre</guava.version>
+        <snappy-java.version>1.1.10.12</snappy-java.version>
+        <paho-mqtt.version>1.2.5</paho-mqtt.version>
         <!-- plugins -->
+        <templating-maven-plugin.version>1.0.0</templating-maven-plugin.version>
+        <git-commit-id-plugin.version>4.0.0</git-commit-id-plugin.version>
+        <nifi-nar-maven-plugin.version>1.2.0</nifi-nar-maven-plugin.version>
         <javac.source>21</javac.source>
         <javac.target>21</javac.target>
         <puppycrawl.checkstyle.version>8.37</puppycrawl.checkstyle.version>
@@ -83,10 +88,6 @@
             <artifactId>pulsar-broker</artifactId>
             <exclusions>
                 <exclusion>
-                    <artifactId>netty-codec-http2</artifactId>
-                    <groupId>io.netty</groupId>
-                </exclusion>
-                <exclusion>
                     <artifactId>jetty-ee8-servlet</artifactId>
                     <groupId>org.eclipse.jetty.ee8</groupId>
                 </exclusion>
@@ -99,11 +100,6 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-        </dependency>
-        <dependency>
-            <artifactId>netty-codec-http2</artifactId>
-            <groupId>io.netty</groupId>
-            <version>${netty.version}</version>
         </dependency>
         <dependency>
             <groupId>io.netty</groupId>
@@ -153,6 +149,17 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- Align the bundled libraries with Pulsar 5.0 while the default BOM is 5.0.0.101. -->
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>${guava.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.xerial.snappy</groupId>
+                <artifactId>snappy-java</artifactId>
+                <version>${snappy-java.version}</version>
+            </dependency>
             <dependency>
                 <groupId>io.streamnative</groupId>
                 <artifactId>streamnative-bom</artifactId>
@@ -334,7 +341,7 @@
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>templating-maven-plugin</artifactId>
-                <version>1.0.0</version>
+                <version>${templating-maven-plugin.version}</version>
                 <executions>
                     <execution>
                         <id>filtering-java-templates</id>
@@ -348,7 +355,7 @@
             <plugin>
                 <groupId>pl.project13.maven</groupId>
                 <artifactId>git-commit-id-plugin</artifactId>
-                <version>4.0.0</version>
+                <version>${git-commit-id-plugin.version}</version>
                 <executions>
                     <execution>
                         <id>get-the-git-infos</id>
