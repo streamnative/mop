@@ -58,7 +58,6 @@
         <apache.commons.bean-utils.version>1.9.4</apache.commons.bean-utils.version>
         <grpc.version>1.45.1</grpc.version>
         <jackson.version>2.14.2</jackson.version>
-        <netty.version>4.1.122.Final</netty.version>
         <!-- plugins -->
         <javac.source>21</javac.source>
         <javac.target>21</javac.target>
@@ -83,10 +82,6 @@
             <artifactId>pulsar-broker</artifactId>
             <exclusions>
                 <exclusion>
-                    <artifactId>netty-codec-http2</artifactId>
-                    <groupId>io.netty</groupId>
-                </exclusion>
-                <exclusion>
                     <artifactId>jetty-ee8-servlet</artifactId>
                     <groupId>org.eclipse.jetty.ee8</groupId>
                 </exclusion>
@@ -99,11 +94,6 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-        </dependency>
-        <dependency>
-            <artifactId>netty-codec-http2</artifactId>
-            <groupId>io.netty</groupId>
-            <version>${netty.version}</version>
         </dependency>
         <dependency>
             <groupId>io.netty</groupId>
@@ -153,6 +143,17 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- Align the bundled libraries with Pulsar 5.0 while the default BOM is 5.0.0.101. -->
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>33.7.2-jre</version>
+            </dependency>
+            <dependency>
+                <groupId>org.xerial.snappy</groupId>
+                <artifactId>snappy-java</artifactId>
+                <version>1.1.10.12</version>
+            </dependency>
             <dependency>
                 <groupId>io.streamnative</groupId>
                 <artifactId>streamnative-bom</artifactId>
