@@ -80,6 +80,7 @@
         <jetty.ee10.version>12.1.10</jetty.ee10.version>
         <swagger-annotations.version>1.6.15</swagger-annotations.version>
         <conscrypt.version>2.5.2</conscrypt.version>
+        <opentelemetry.version>1.67.0</opentelemetry.version>
     </properties>
 
     <dependencies>
@@ -149,6 +150,14 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- The alpha BOM imports the stable BOM and also aligns the incubator and Prometheus modules. -->
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-bom-alpha</artifactId>
+                <version>${opentelemetry.version}-alpha</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <!-- Align the bundled libraries with Pulsar 5.0 while the default BOM is 5.0.0.101. -->
             <dependency>
                 <groupId>com.google.guava</groupId>
