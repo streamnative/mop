@@ -50,8 +50,8 @@
         <mockito.version>2.22.0</mockito.version>
         <testng.version>7.12.0</testng.version>
         <awaitility.version>4.0.2</awaitility.version>
-        <pulsar.version>5.0.0.101</pulsar.version>
-        <sn.bom.version>5.0.0.101</sn.bom.version>
+        <pulsar.version>5.0.0.108</pulsar.version>
+        <sn.bom.version>5.0.0.108</sn.bom.version>
         <log4j2.version>2.18.0</log4j2.version>
         <fusesource.client.version>1.16</fusesource.client.version>
         <hivemq.mqtt.client.version>1.2.2</hivemq.mqtt.client.version>
@@ -149,7 +149,7 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- Align the bundled libraries with Pulsar 5.0 while the default BOM is 5.0.0.101. -->
+            <!-- Align the bundled libraries with the Pulsar 5.0 runtime. -->
             <dependency>
                 <groupId>com.google.guava</groupId>
                 <artifactId>guava</artifactId>
