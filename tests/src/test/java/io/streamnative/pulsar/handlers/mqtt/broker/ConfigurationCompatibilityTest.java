@@ -18,9 +18,29 @@ import static org.testng.Assert.assertTrue;
 import com.google.common.collect.Sets;
 import io.streamnative.pulsar.handlers.mqtt.common.MQTTCommonConfiguration;
 import java.util.Set;
+import org.apache.pulsar.common.tls.TlsClientAuthMode;
 import org.testng.annotations.Test;
 
 public class ConfigurationCompatibilityTest {
+
+    @Test
+    public void testMqttTlsClientAuthMode() {
+        MQTTCommonConfiguration conf = new MQTTCommonConfiguration();
+        assertEquals(conf.resolveMqttTlsClientAuthMode(), TlsClientAuthMode.NONE);
+        conf.setTlsClientAuthMode(TlsClientAuthMode.OPTIONAL);
+        assertEquals(conf.resolveMqttTlsClientAuthMode(), TlsClientAuthMode.OPTIONAL);
+        conf.setTlsClientAuthMode(null);
+        conf.setMqttTlsRequireTrustedClientCertOnConnect(true);
+        assertEquals(conf.resolveMqttTlsClientAuthMode(), TlsClientAuthMode.REQUIRE);
+    }
+
+    @Test(expectedExceptions = IllegalArgumentException.class)
+    public void testConflictingMqttTlsClientAuthMode() {
+        MQTTCommonConfiguration conf = new MQTTCommonConfiguration();
+        conf.setTlsClientAuthMode(TlsClientAuthMode.NONE);
+        conf.setMqttTlsRequireTrustedClientCertOnConnect(true);
+        conf.resolveMqttTlsClientAuthMode();
+    }
 
     @Test
     public void testTlsConfigurationCompatibility() {
@@ -61,6 +81,7 @@ public class ConfigurationCompatibilityTest {
         assertTrue(conf.isMqttTlsEnabledWithKeyStore());
         conf.setTlsRequireTrustedClientCertOnConnect(true);
         assertTrue(conf.isMqttTlsRequireTrustedClientCertOnConnect());
+        assertEquals(conf.resolveMqttTlsClientAuthMode(), TlsClientAuthMode.REQUIRE);
         conf.setTlsAllowInsecureConnection(true);
         assertTrue(conf.isMqttTlsAllowInsecureConnection());
         final Set<String> cipher = Sets.newHashSet("cipher");
