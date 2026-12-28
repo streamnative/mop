@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ScheduledExecutorService;
 import org.apache.pulsar.broker.tls.TlsFactorySupport;
+import org.apache.pulsar.common.tls.TlsClientAuthMode;
 import org.apache.pulsar.common.tls.impl.FileBasedTlsFactory;
 import org.apache.pulsar.common.tls.impl.FileBasedTlsFactorySettings;
 import org.apache.pulsar.common.tls.impl.TlsContextAcquisition;
@@ -43,16 +44,17 @@ public class MQTTTlsFactory implements AutoCloseable {
 
     public MQTTTlsFactory(MQTTCommonConfiguration config, TlsPurpose purpose,
                           ScheduledExecutorService sslContextRefresher) throws Exception {
+        TlsClientAuthMode clientAuthMode = config.resolveMqttTlsClientAuthMode();
         this.tlsFactory = TlsFactorySupport.createFactory(config.getTlsFactoryClassName(),
                 FileBasedTlsFactory.class,
-                () -> createDefaultFactory(config, purpose));
+                () -> createDefaultFactory(config, purpose, clientAuthMode));
         try {
             TlsFactoryInitContext initContext = TlsFactorySupport.initContext(
                     TlsFactorySupport.parseFactoryConfig(config.getTlsFactoryConfig()),
                     sslContextRefresher, sslContextRefresher);
             TlsFactorySupport.initializeBlocking(this.tlsFactory, initContext);
             this.tlsSubscription = TlsContextAcquisition.acquireNettyContext(this.tlsFactory, purpose,
-                            TlsSynthesisSpec.server(config.isMqttTlsRequireTrustedClientCertOnConnect()),
+                            TlsSynthesisSpec.server(clientAuthMode),
                             context -> this.tlsServerContext = context)
                     .get()
                     .orElseThrow(() -> new IllegalStateException(
@@ -82,10 +84,11 @@ public class MQTTTlsFactory implements AutoCloseable {
         }
     }
 
-    private static PulsarTlsFactory createDefaultFactory(MQTTCommonConfiguration config, TlsPurpose purpose) {
+    private static PulsarTlsFactory createDefaultFactory(MQTTCommonConfiguration config, TlsPurpose purpose,
+                                                         TlsClientAuthMode clientAuthMode) {
         Map<TlsPurpose, TlsPolicy> policies = Map.of(purpose, createPolicy(config));
         FileBasedTlsFactorySettings settings = FileBasedTlsFactorySettings.builder()
-                .requireTrustedClientCert(config.isMqttTlsRequireTrustedClientCertOnConnect())
+                .clientAuthMode(clientAuthMode)
                 .refreshIntervalSeconds(FileBasedTlsFactorySettings.refreshIntervalSecondsFromConfig(
                         config.getMqttTlsCertRefreshCheckDurationSec()))
                 .engineProvider(TlsFactorySupport.engineProvider(config.getMqttTlsProvider()))

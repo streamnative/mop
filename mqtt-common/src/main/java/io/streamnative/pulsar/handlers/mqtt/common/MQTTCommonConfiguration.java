@@ -24,8 +24,10 @@ import lombok.Setter;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.pulsar.broker.ServiceConfiguration;
+import org.apache.pulsar.broker.tls.TlsFactorySupport;
 import org.apache.pulsar.common.configuration.Category;
 import org.apache.pulsar.common.configuration.FieldContext;
+import org.apache.pulsar.common.tls.TlsClientAuthMode;
 
 /**
  * MQTT on Pulsar service common configuration object.
@@ -465,6 +467,11 @@ public class MQTTCommonConfiguration extends ServiceConfiguration {
             return mqttTlsRequireTrustedClientCertOnConnect;
         }
         return isTlsRequireTrustedClientCertOnConnect();
+    }
+
+    public TlsClientAuthMode resolveMqttTlsClientAuthMode() {
+        return TlsFactorySupport.resolveClientAuthMode(getTlsClientAuthMode(),
+                isMqttTlsRequireTrustedClientCertOnConnect(), isAuthenticationEnabled(), getAuthenticationProviders());
     }
 
     public boolean isMqttTlsEnabledWithKeyStore() {
